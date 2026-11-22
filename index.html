@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17121d" />
+    <meta name="description" content="Un mensaje de bienvenida, escrito con cariño para ti." />
+    <title>Una bienvenida para ti</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <canvas id="stars-canvas" aria-hidden="true"></canvas>
+
+    <main class="app">
+        <header class="top-header">
+            <span class="header-mark" aria-hidden="true">✦</span>
+            <p class="pixel-title">UN MENSAJE PARA TI</p>
+        </header>
+
+        <section id="view-intro" class="view active" aria-label="Bienvenida">
+            <div class="hero-wrapper">
+                <p class="eyebrow">Hay regresos que alegran el corazón</p>
+                <h1 id="hero-typed" class="hero-title" data-text="Bienvenida de vuelta"></h1>
+                <p class="hero-copy">Qué bonito saber que estás de Regreso.<br>
+                    Alguien quiere hacerte llegar estas palabras.</p>
+            </div>
+
+            <button id="btn-next-intro" class="primary-button" type="button">
+                <span>Leer el mensaje</span>
+                <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+        </section>
+
+        <section id="view-cards" class="view" aria-label="Elige un mensaje">
+            <div class="section-heading">
+                <p class="eyebrow">Un pequeño detalle para tu regreso</p>
+                <h1>Unas palabras para ti</h1>
+                <p>Elige una tarjeta; cada una guarda un deseo sincero.</p>
+            </div>
+            <div id="cards-grid" class="cards-grid"></div>
+            <button id="btn-back-intro" class="text-button" type="button">Volver a la bienvenida</button>
+        </section>
+
+        <section id="view-detail" class="view" aria-label="Mensaje especial">
+            <div id="focused-card" class="focused-card"></div>
+
+            <div class="message-box" role="status" aria-live="polite">
+                <p id="message-typed" class="message-text"></p>
+            </div>
+            <p class="anonymous-signoff">Con cariño, alguien que se alegra sinceramente de saber que estas aquí.</p>
+
+            <button id="btn-back-cards" class="text-button" type="button">Volver a las tarjetas</button>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
