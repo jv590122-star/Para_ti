@@ -34,7 +34,7 @@ const CARDS_DATA = [
     `),
     alt: "Una casita acogedora con la puerta abierta",
     title: "Se te extrañaba",
-    message: "Hay personas cuya presencia se extraña más de lo que uno dice. Me alegra que estés aquí de nuevo."
+    message: "Hay personas cuya presencia se extraña más de lo que uno dice. Siento una profunda alegría saber que estés de regreso una ves más."
   },
   {
     id: 3,
