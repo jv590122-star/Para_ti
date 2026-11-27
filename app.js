@@ -124,6 +124,7 @@ function openCardDetail(card) {
 }
 
 document.getElementById("btn-next-intro").addEventListener("click", () => {
+  tryPlayBackgroundAudio();
   renderCards();
   switchView(viewCards);
 });
@@ -180,4 +181,24 @@ document.getElementById("btn-back-cards").addEventListener("click", () => {
   draw();
 })();
 
+const backgroundAudio = document.getElementById("background-audio");
+
+function tryPlayBackgroundAudio() {
+  backgroundAudio.play()
+    .then(() => {
+      window.removeEventListener("pointerdown", tryPlayBackgroundAudio);
+      window.removeEventListener("keydown", tryPlayBackgroundAudio);
+    })
+    .catch((error) => {
+      if (error.name !== "NotAllowedError") {
+        console.error("No se pudo reproducir la música de fondo.", error);
+        return;
+      }
+
+      window.addEventListener("pointerdown", tryPlayBackgroundAudio, { once: true });
+      window.addEventListener("keydown", tryPlayBackgroundAudio, { once: true });
+    });
+}
+
+tryPlayBackgroundAudio();
 startIntroTyping();
