@@ -92,6 +92,148 @@ function startIntroTyping() {
   typeText(heroTyped, fullText, 120);
 }
 
+function initIntroFireworks() {
+  const canvas = document.getElementById("intro-fireworks-canvas");
+  const ctx = canvas.getContext("2d");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const labels = ["KATY", "BIENVENIDA"];
+  const colors = ["#ff6688", "#ffc0cf", "#f0cf8c", "#b58cff", "#ffffff"];
+  let fireworks = [];
+  let particles = [];
+  let nextLaunch = 0;
+  let animationFrame = null;
+
+  function resize() {
+    const rect = viewIntro.getBoundingClientRect();
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * scale);
+    canvas.height = Math.round(rect.height * scale);
+    canvas.style.width = `${rect.width}px`;
+    canvas.style.height = `${rect.height}px`;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  }
+
+  function launch() {
+    const rect = viewIntro.getBoundingClientRect();
+    const targetX = rect.width * (0.18 + Math.random() * 0.64);
+    const targetY = rect.height * (0.14 + Math.random() * 0.42);
+    fireworks.push({
+      x: rect.width * (0.25 + Math.random() * 0.5),
+      y: rect.height + 12,
+      targetX,
+      targetY,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      progress: 0,
+      speed: 0.018 + Math.random() * 0.014
+    });
+  }
+
+  function explode(firework) {
+    const particleCount = reduceMotion ? 18 : 58;
+    for (let i = 0; i < particleCount; i += 1) {
+      const angle = (Math.PI * 2 * i) / particleCount + Math.random() * 0.18;
+      const velocity = 1.2 + Math.random() * 3.8;
+      particles.push({
+        x: firework.targetX,
+        y: firework.targetY,
+        vx: Math.cos(angle) * velocity,
+        vy: Math.sin(angle) * velocity,
+        gravity: 0.035,
+        friction: 0.985,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.012,
+        color: firework.color,
+        size: 1 + Math.random() * 2
+      });
+    }
+
+    if (Math.random() < 0.62) {
+      particles.push({
+        text: labels[Math.floor(Math.random() * labels.length)],
+        x: firework.targetX,
+        y: firework.targetY,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.42,
+        gravity: 0.012,
+        friction: 0.99,
+        life: 1,
+        decay: 0.009,
+        color: firework.color,
+        textParticle: true
+      });
+    }
+  }
+
+  function draw(timestamp = 0) {
+    const rect = viewIntro.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    if (viewIntro.classList.contains("active") && timestamp >= nextLaunch) {
+      launch();
+      nextLaunch = timestamp + (reduceMotion ? 2200 : 680 + Math.random() * 680);
+    }
+
+    fireworks = fireworks.filter((firework) => {
+      firework.progress = Math.min(1, firework.progress + firework.speed);
+      const eased = 1 - Math.pow(1 - firework.progress, 3);
+      const x = firework.x + (firework.targetX - firework.x) * eased;
+      const y = firework.y + (firework.targetY - firework.y) * eased;
+
+      ctx.beginPath();
+      ctx.fillStyle = firework.color;
+      ctx.shadowColor = firework.color;
+      ctx.shadowBlur = 12;
+      ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (firework.progress >= 1) {
+        explode(firework);
+        return false;
+      }
+      return true;
+    });
+
+    particles = particles.filter((particle) => {
+      particle.x += particle.vx;
+      particle.y += particle.vy;
+      particle.life -= particle.decay;
+      particle.vx *= particle.friction;
+      particle.vy = particle.vy * particle.friction + particle.gravity;
+
+      ctx.globalAlpha = Math.max(0, particle.life);
+      ctx.fillStyle = particle.color;
+      ctx.shadowColor = particle.color;
+      ctx.shadowBlur = particle.textParticle ? 18 : 8;
+
+      if (particle.textParticle) {
+        const fontSize = Math.max(18, Math.min(28, rect.width * 0.045));
+        ctx.font = `700 ${fontSize}px 'DM Sans', sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(particle.text, particle.x, particle.y);
+      } else {
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return particle.life > 0;
+    });
+
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    animationFrame = requestAnimationFrame(draw);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  draw();
+
+  return () => {
+    cancelAnimationFrame(animationFrame);
+    window.removeEventListener("resize", resize);
+  };
+}
+
 function renderCards() {
   cardsGrid.innerHTML = "";
   CARDS_DATA.forEach((card) => {
@@ -202,3 +344,4 @@ function tryPlayBackgroundAudio() {
 
 tryPlayBackgroundAudio();
 startIntroTyping();
+initIntroFireworks();
