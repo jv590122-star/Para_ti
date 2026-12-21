@@ -116,7 +116,7 @@ function initIntroFireworks() {
   function launch() {
     const rect = viewIntro.getBoundingClientRect();
     const targetX = rect.width * (0.18 + Math.random() * 0.64);
-    const targetY = rect.height * (0.1 + Math.random() * 0.05);
+    const targetY = rect.height * (0.05 + Math.random() * 0.05);
     fireworks.push({
       x: rect.width * (0.25 + Math.random() * 0.5),
       y: rect.height + 12,
